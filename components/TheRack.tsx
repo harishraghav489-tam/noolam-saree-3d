@@ -1,134 +1,129 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { rack, rackFilters, inr } from "@/lib/data";
-import SilkRack3D from "./three/SilkRack3D";
-import SilkDetail3D from "./three/SilkDetail3D";
+import { useRef, useState } from "react";
+import { motion, MotionConfig } from "motion/react";
+import { products } from "@/lib/catalog";
+import { inr } from "@/lib/data";
+import Photo from "./Photo";
 import { useBag } from "./store";
-import { ArrowL, ArrowR, Close, Heart } from "./Icons";
 
-
+const filters = ["All pieces", ...new Set(products.map((p) => p.group))];
 export default function TheRack() {
+  const [filter, setFilter] = useState(filters[0]);
+  const visible = products.filter(
+    (p) => filter === filters[0] || p.group === filter,
+  );
+  const [index, setIndex] = useState(0);
+  const [alternate, setAlternate] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const item = visible[index];
   const { add, liked, toggleLike } = useBag();
-  const [filter, setFilter] = useState("silk");
-  const [hover, setHover] = useState<number | null>(null);
-  const [open, setOpen] = useState<number | null>(null); // index into `rack`
-  const [side, setSide] = useState<"front" | "back">("front");
-  const [size, setSize] = useState<number | null>(null);
-
-  const test = rackFilters.find((f) => f.id === filter)!.test;
-  const visible = useMemo(() => rack.map((r, i) => (test(r) ? i : -1)).filter((i) => i >= 0), [test]);
-  const captionIdx = hover ?? (visible.includes(5) ? 5 : visible[Math.floor(visible.length / 2)]);
-
-  const openAt = (i: number) => {
-    setOpen(i);
-    setSide("front");
-    setSize(null);
-  };
-  const step = (d: number) => {
-    if (open === null) return;
-    const p = visible.indexOf(open);
-    openAt(visible[(p + d + visible.length) % visible.length]);
-  };
-
-  useEffect(() => {
-    if (open === null) return;
-    const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
-    };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  });
-
-  const item = open !== null ? rack[open] : null;
-
+  function select(i: number) {
+    setIndex((i + visible.length) % visible.length);
+    setAlternate(false);
+  }
   return (
-    <section id="rack" className="section rack">
-      <div className="rack-head" data-reveal>
-        <span className="eyebrow center">The Collection</span>
-        <h2>
-          Every silk, <span className="grad-text rev">on the rail.</span>
-        </h2>
-        <div className="chips">
-          {rackFilters.map((f) => (
-            <button
-              key={f.id}
-              className={`chip ${filter === f.id ? "on" : ""}`}
+    <MotionConfig reducedMotion="user">
+      <section id="rack" className="section rack">
+        <div className="rack-head">
+          <span className="eyebrow center">The collection</span>
+          <h2>
+            On the <em>rail.</em>
+          </h2>
+          <div className="chips">
+            {filters.map((f) => (
+              <button
+                key={f}
+                aria-pressed={f === filter}
+                className={`chip ${f === filter ? "on" : ""}`}
+                onClick={() => {
+                  select(0);
+                  setFilter(f);
+                }}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="catalog-rail" aria-label="Product rack">
+          {visible.map((p, i) => (
+            <motion.button
+              key={p.url}
+              whileHover={{ y: -6 }}
+              whileTap={{ scale: 0.985 }}
               onClick={() => {
-                setFilter(f.id);
-                setOpen(null);
-                setHover(null);
+                select(i);
+                dialog.current?.showModal();
               }}
             >
-              {f.label} <i>{rack.filter(f.test).length}</i>
-            </button>
+              <Photo src={p.image} alt={p.name} />
+              <small>{p.group}</small>
+              <strong>{p.name}</strong>
+              <span>{inr(p.price)}</span>
+            </motion.button>
           ))}
         </div>
-      </div>
-
-      <div className={`rack-stage ${open !== null ? "detail" : ""}`}>
-        <div className="rail-wrap">
-          <SilkRack3D items={rack} visible={visible} hot={hover} lifted={open} onHover={setHover} onOpen={openAt} />
-          <div className="rail-caption">
-            {captionIdx !== undefined && (
-              <>
-                {rack[captionIdx].name.toUpperCase()} <span>·</span> {inr(rack[captionIdx].price, true)}
-              </>
-            )}
-          </div>
+        <div className="rack-foot">
+          <span>{visible.length} pieces</span>
+          <span>Swipe or scroll the rail →</span>
         </div>
-
-        {item && open !== null && (
-          <div className="rack-detail" key={open}>
-            <button className="detail-close" onClick={() => setOpen(null)}>
-              CLOSE <Close size={13} />
-            </button>
-            <button className="detail-arrow l" onClick={() => step(-1)} aria-label="Previous piece">
-              <ArrowL size={16} />
-            </button>
-            <button className="detail-arrow r" onClick={() => step(1)} aria-label="Next piece">
-              <ArrowR size={16} />
-            </button>
-            <div className="detail-img">
-              <SilkDetail3D item={item} side={side} />
-            </div>
-            <span className="detail-hint">Drag to turn · move over the silk to ruffle it</span>
-            <h3 className="detail-name">{item.name.toUpperCase()}</h3>
-            <span className="detail-price">{inr(item.price, true)}</span>
-            <div className="seg">
-              {(["front", "back"] as const).map((s) => (
-                <button key={s} className={side === s ? "on" : ""} onClick={() => setSide(s)}>
-                  {s.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <div className="sizes">
-              {[34, 36, 38, 40, 42].map((s) => (
-                <button key={s} className={size === s ? "on" : ""} onClick={() => setSize(s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-            <div className="detail-actions">
-              <button className={`select-size ${size ? "ready" : ""}`} disabled={!size} onClick={() => size && add(`${item.name} (${size})`, item.price)}>
-                {size ? `ADD SIZE ${size} TO BAG` : "SELECT A SIZE"}
+        <dialog
+          ref={dialog}
+          className="product-dialog"
+          aria-labelledby="piece-title"
+          onClick={(e) => {
+            if (e.target === dialog.current) dialog.current.close();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight") select(index + 1);
+            if (e.key === "ArrowLeft") select(index - 1);
+          }}
+        >
+          <div className="product-sheet">
+            <Photo src={alternate ? item.detail : item.image} alt={item.name} />
+            <div className="sheet-copy">
+              <button
+                className="sheet-close"
+                onClick={() => dialog.current?.close()}
+                aria-label="Close product details"
+              >
+                Close ×
               </button>
-              <button className={`circle-btn sm ${liked.has(item.name) ? "on" : ""}`} onClick={() => toggleLike(item.name)} aria-label="Wishlist">
-                <Heart size={14} filled={liked.has(item.name)} />
+              <span className="eyebrow">{item.group}</span>
+              <h3 id="piece-title">{item.name}</h3>
+              <strong>{inr(item.price)}</strong>
+              {item.detail !== item.image && (
+                <button
+                  className="chip"
+                  onClick={() => setAlternate(!alternate)}
+                >
+                  {alternate ? "Show first photo" : "View second photo"}
+                </button>
+              )}
+              <button
+                className="chip"
+                aria-pressed={liked.has(item.url)}
+                onClick={() => toggleLike(item.url)}
+              >
+                {liked.has(item.url) ? "♥ Saved" : "♡ Save piece"}
               </button>
+              <button
+                className="chip"
+                onClick={() => add(item.name, item.price)}
+              >
+                Add to edit bag
+              </button>
+              <a className="btn btn-maroon" href={item.url}>
+                Shop sizes & availability ↗
+              </a>
+              <div className="sheet-nav">
+                <button onClick={() => select(index - 1)}>← Previous</button>
+                <button onClick={() => select(index + 1)}>Next →</button>
+              </div>
             </div>
-            <a href="#footer" className="see-avail">
-              SEE AVAILABILITY
-            </a>
           </div>
-        )}
-      </div>
-
-      <div className="rack-foot">
-        <span>EXPLORE THE COLLECTION · {visible.length} PIECES</span>
-        <span>AI-GENERATED STUDIO IMAGERY · DEMO COLLECTION</span>
-      </div>
-    </section>
+        </dialog>
+      </section>
+    </MotionConfig>
   );
 }

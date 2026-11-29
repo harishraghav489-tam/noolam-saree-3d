@@ -1,34 +1,36 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { reels } from "@/lib/data";
+import { products } from "@/lib/catalog";
 import Photo from "./Photo";
 import { ChevL, ChevR, Close, Lotus, Pause, Play, Sound } from "./Icons";
 
+const reels = products
+  .slice(8, 13)
+  .map((p, i) => ({
+    ...p,
+    n: String(i + 1).padStart(2, "0"),
+    title: p.name,
+    fabric: p.group,
+    place: "Aadai Alankara studio",
+    dur: "0:06",
+  }));
 const N = reels.length;
 const mod = (i: number) => ((i % N) + N) % N;
 const DURATION = 6000;
 
-function ReelMedia({ i, play, muted, onEnd }: { i: number; play: boolean; muted: boolean; onEnd?: () => void }) {
-  const r = reels[i];
-  const v = useRef<HTMLVideoElement>(null);
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const el = v.current;
-    if (!el || !ok) return;
-    if (play) el.play().catch(() => {});
-    else el.pause();
-  }, [play, ok]);
+function ReelMedia({ i, play }: { i: number; play: boolean }) {
   return (
-    <>
-      {!ok && <Photo className={`reel-art ${play ? "kb" : ""}`} src={`/images/reels/${r.n}.jpg`} art={{ kind: "portrait", colors: r.colors, bg: r.bg, close: true }} />}
-      <video ref={v} src={`/media/reels/${r.n}.mp4`} muted={muted} playsInline loop={!onEnd} preload="metadata" onLoadedData={() => setOk(true)} onEnded={onEnd} style={{ opacity: ok ? 1 : 0 }} />
-    </>
+    <Photo
+      className={`reel-art ${play ? "kb" : ""}`}
+      src={reels[i].image}
+      alt={reels[i].name}
+    />
   );
 }
 
 function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
   const [i, setI] = useState(start);
-  const [muted, setMuted] = useState(false);
+
   const [t, setT] = useState(0);
   useEffect(() => {
     setT(0);
@@ -60,16 +62,27 @@ function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
   }, [onClose]);
   const r = reels[i];
   return (
-    <div className="viewer" style={{ ["--vb" as string]: r.bg[1] }} onClick={onClose}>
-      <div className="viewer-side l" onClick={(e) => (e.stopPropagation(), setI(mod(i - 1)))}>
-        <ReelMedia i={mod(i - 1)} play={false} muted />
+    <div
+      className="viewer"
+      style={{ ["--vb" as string]: "#342029" }}
+      onClick={onClose}
+    >
+      <div
+        className="viewer-side l"
+        onClick={(e) => (e.stopPropagation(), setI(mod(i - 1)))}
+      >
+        <ReelMedia i={mod(i - 1)} play={false} />
         <span>{reels[mod(i - 1)].title}</span>
       </div>
       <div className="viewer-main" onClick={(e) => e.stopPropagation()}>
         <div className="viewer-bars">
           {reels.map((_, k) => (
             <i key={k}>
-              <b style={{ width: k < i ? "100%" : k === i ? `${t * 100}%` : "0%" }} />
+              <b
+                style={{
+                  width: k < i ? "100%" : k === i ? `${t * 100}%` : "0%",
+                }}
+              />
             </i>
           ))}
         </div>
@@ -78,30 +91,38 @@ function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
             <Lotus size={16} />
           </span>
           <div>
-            <strong>noolam</strong>
+            <strong>Aadai Alankara</strong>
             <small>{r.place}</small>
           </div>
-          <button onClick={() => setMuted(!muted)} aria-label="Toggle sound">
-            <Sound size={16} off={muted} />
-          </button>
           <button onClick={onClose} aria-label="Close">
             <Close size={16} />
           </button>
         </div>
-        <ReelMedia key={i} i={i} play muted={muted} />
+        <ReelMedia key={i} i={i} play />
         <div className="viewer-cap">
           <small>{r.fabric}</small>
           <strong>{r.title}</strong>
         </div>
-        <button className="viewer-nav l" onClick={() => setI(mod(i - 1))} aria-label="Previous reel">
+        <button
+          className="viewer-nav l"
+          onClick={() => setI(mod(i - 1))}
+          aria-label="Previous reel"
+        >
           <ChevL size={18} />
         </button>
-        <button className="viewer-nav r" onClick={() => setI(mod(i + 1))} aria-label="Next reel">
+        <button
+          className="viewer-nav r"
+          onClick={() => setI(mod(i + 1))}
+          aria-label="Next reel"
+        >
           <ChevR size={18} />
         </button>
       </div>
-      <div className="viewer-side r" onClick={(e) => (e.stopPropagation(), setI(mod(i + 1)))}>
-        <ReelMedia i={mod(i + 1)} play={false} muted />
+      <div
+        className="viewer-side r"
+        onClick={(e) => (e.stopPropagation(), setI(mod(i + 1)))}
+      >
+        <ReelMedia i={mod(i + 1)} play={false} />
         <span>{reels[mod(i + 1)].title}</span>
       </div>
     </div>
@@ -110,7 +131,7 @@ function Viewer({ start, onClose }: { start: number; onClose: () => void }) {
 
 export default function MuseReels() {
   const [idx, setIdx] = useState(3); // Reel 04 "Pachai Pattu" centred
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const acc = useRef(0);
@@ -146,18 +167,25 @@ export default function MuseReels() {
     <section className="section reels">
       <div className="section-head split" data-reveal>
         <div>
-          <span className="eyebrow double">The Muse Reels</span>
+          <span className="eyebrow double">The Studio Stories</span>
           <h2>
             Silk, <span className="grad-text">in motion.</span>
           </h2>
         </div>
         <div className="reels-right">
-          <p className="head-note">Five drapes filmed the way they are lived in — lamp rooms, temple lanes, a morning by the sea. Tap the centre reel to watch it full screen, with sound.</p>
+          <p className="head-note">
+            Five portraits from the studio. Tap the centre card to open the
+            full-screen photo story.
+          </p>
           <div className="reel-ctrls">
             <button onClick={() => go(-1)} aria-label="Previous">
               <ChevL size={16} />
             </button>
-            <button className="dark" onClick={() => setPlaying(!playing)} aria-label={playing ? "Pause" : "Play"}>
+            <button
+              className="dark"
+              onClick={() => setPlaying(!playing)}
+              aria-label={playing ? "Pause" : "Play"}
+            >
               {playing ? <Pause size={14} /> : <Play size={14} />}
             </button>
             <button onClick={() => go(1)} aria-label="Next">
@@ -174,7 +202,9 @@ export default function MuseReels() {
           const i = mod(v);
           const r = reels[i];
           const centre = k === 0;
-          const x = Math.sign(k) * (a <= 1 ? a * 190 : 190 + (a - 1) * 150 - (a - 1) * (a - 1) * 8);
+          const x =
+            Math.sign(k) *
+            (a <= 1 ? a * 190 : 190 + (a - 1) * 150 - (a - 1) * (a - 1) * 8);
           return (
             <div
               key={v}
@@ -186,7 +216,7 @@ export default function MuseReels() {
               }}
               onClick={() => (centre ? setViewer(i) : go(k))}
             >
-              <ReelMedia i={i} play={centre && playing} muted />
+              <ReelMedia i={i} play={centre && playing} />
               <div className="reel-shade" />
               <div className="reel-top">
                 <span className="reel-tag">
@@ -213,7 +243,9 @@ export default function MuseReels() {
           );
         })}
       </div>
-      {viewer !== null && <Viewer start={viewer} onClose={() => setViewer(null)} />}
+      {viewer !== null && (
+        <Viewer start={viewer} onClose={() => setViewer(null)} />
+      )}
     </section>
   );
 }

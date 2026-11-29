@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { silkCards, inr } from "@/lib/data";
+import { products } from "@/lib/catalog";
+import { inr } from "@/lib/data";
 import Photo from "./Photo";
 import { useBag } from "./store";
 import { Heart, Plus } from "./Icons";
@@ -34,7 +35,8 @@ export default function PickASilk() {
     };
     // start centred on the 4th card
     const c3 = cards.current[3]?.parentElement;
-    if (c3) t.scrollLeft = c3.offsetLeft + c3.offsetWidth / 2 - t.clientWidth / 2;
+    if (c3)
+      t.scrollLeft = c3.offsetLeft + c3.offsetWidth / 2 - t.clientWidth / 2;
     layout();
     t.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -63,7 +65,11 @@ export default function PickASilk() {
 
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
-    dragRef.current = { x: e.clientX, s: track.current!.scrollLeft, moved: false };
+    dragRef.current = {
+      x: e.clientX,
+      s: track.current!.scrollLeft,
+      moved: false,
+    };
   };
   const onMove = (e: React.PointerEvent) => {
     const d = dragRef.current;
@@ -78,47 +84,65 @@ export default function PickASilk() {
     <section id="silk" className="section silk">
       <div className="section-head split" data-reveal>
         <h2>
-          Pick a <span className="maroon">Silk</span>
+          Pick a <span className="maroon">Piece</span>
         </h2>
         <p className="head-note">
-          Tilt a card, press it, poke the silk. Hit{" "}
+          Slide the cards to explore the edit. Tap{" "}
           <span className="inline-plus">
             <Plus size={10} />
           </span>{" "}
-          to drop a saree into your bag.
+          to add a piece to your edit bag.
         </p>
       </div>
-      <div ref={track} className="silk-track" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
+      <div
+        ref={track}
+        className="silk-track"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerLeave={onUp}
+      >
         <div className="silk-pad" />
-        {silkCards.map((c, i) => {
-          const key = `silk-${c.title}`;
+        {products.slice(0, 9).map((c, i) => {
+          const key = c.url;
           return (
-            <div className="silk-slot" key={c.title}>
-              <div className="silk-arc" ref={(el) => void (cards.current[i] = el)}>
+            <div className="silk-slot" key={c.name}>
+              <div
+                className="silk-arc"
+                ref={(el) => void (cards.current[i] = el)}
+              >
                 <div
                   className={`silk-card ${dropped === i ? "dropped" : ""}`}
-                  style={{ background: c.bg, color: c.ink }}
+
                   onPointerMove={tilt}
                   onPointerLeave={untilt}
-                  onPointerDown={(e) => e.currentTarget.classList.add("pressed")}
-                  onPointerUp={(e) => e.currentTarget.classList.remove("pressed")}
+                  onPointerDown={(e) =>
+                    e.currentTarget.classList.add("pressed")
+                  }
+                  onPointerUp={(e) =>
+                    e.currentTarget.classList.remove("pressed")
+                  }
                 >
                   <div className="silk-dash" />
-                  <h3 className="silk-title">{c.title}</h3>
+                  <h3 className="silk-title">{c.name}</h3>
                   <div className="silk-model">
-                    <Photo src={`/images/silks/${i + 1}.png`} art={{ kind: "model", colors: c.colors, pattern: c.pattern }} alt={c.title} fit="contain" />
+                    <Photo src={c.image} alt={c.name} />
                   </div>
                   <div className="silk-glare" />
-                  <button className={`silk-heart ${liked.has(key) ? "on" : ""}`} onClick={() => toggleLike(key)} aria-label="Wishlist">
+                  <button
+                    className={`silk-heart ${liked.has(key) ? "on" : ""}`}
+                    onClick={() => toggleLike(key)}
+                    aria-label="Wishlist"
+                  >
                     <Heart size={13} filled={liked.has(key)} />
                   </button>
                   <span className="silk-price">{inr(c.price)}</span>
                   <button
                     className="silk-plus"
-                    aria-label={`Add ${c.title} to bag`}
+                    aria-label={`Add ${c.name} to bag`}
                     onClick={() => {
                       if (dragRef.current?.moved) return;
-                      add(c.title, c.price);
+                      add(c.name, c.price);
                       setDropped(i);
                       setTimeout(() => setDropped(null), 700);
                     }}

@@ -1,11 +1,25 @@
 "use client";
-import { createContext, useCallback, useContext, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from "react";
 import { inr } from "@/lib/data";
 
-type Bag = { count: number; total: number; add: (name: string, price: number, qty?: number) => void; liked: Set<string>; toggleLike: (k: string) => void };
+type Bag = {
+  lines: { name: string; price: number; qty: number }[];
+  count: number;
+  total: number;
+  add: (name: string, price: number, qty?: number) => void;
+  liked: Set<string>;
+  toggleLike: (k: string) => void;
+};
 const Ctx = createContext<Bag | null>(null);
 
 export function BagProvider({ children }: { children: React.ReactNode }) {
+  const [lines, setLines] = useState<Bag["lines"]>([]);
   const [count, setCount] = useState(0);
   const [total, setTotal] = useState(0);
   const [liked, setLiked] = useState<Set<string>>(new Set());
@@ -13,6 +27,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const add = useCallback((name: string, price: number, qty = 1) => {
+    setLines((previous) => [...previous, { name, price, qty }]);
     setCount((c) => c + qty);
     setTotal((t) => t + price);
     setToast(`${name} · ${inr(price)} added to bag`);
@@ -28,7 +43,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ count, total, add, liked, toggleLike }}>
+    <Ctx.Provider value={{ lines, count, total, add, liked, toggleLike }}>
       {children}
       <div className={`toast ${toast ? "show" : ""}`} role="status">
         {toast}

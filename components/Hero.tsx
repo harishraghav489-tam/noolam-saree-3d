@@ -1,33 +1,39 @@
-"use client";
 import Photo from "./Photo";
+import { products } from "@/lib/catalog";
 import { ArrowUR } from "./Icons";
+import CampaignSilk from "./three/CampaignSilk";
 
 export default function Hero() {
   return (
-    <section id="home" className="hero">
-      <Photo className="hero-bg" src="/images/hero-showroom.jpg" art={{ kind: "showroom" }} alt="NOOLAM showroom" />
-      <div className="hero-shade" />
+    <section id="home" className="hero campaign">
+      <CampaignSilk />
+      <Photo
+        priority
+        className="campaign-portrait"
+        src={products[1].image}
+        alt={products[1].name}
+      />
       <div className="hero-content">
-        <span className="hero-badge">
-          <i /> KANCHIPURAM · PURE ZARI · HANDWOVEN SILK
-        </span>
-        <h1>Woven for the Divine.</h1>
-        <p>NOOLAM brings the temple looms of Kanchipuram home: Kanjivaram silk in heritage colours, bordered in real zari and finished by hand.</p>
+        <span className="eyebrow">Aadai Alankara · The Kolam edit</span>
+        <h1>
+          Tradition, <em>in colour.</em>
+        </h1>
+        <p>
+          Explore Kalyani silk cotton, Chettinad checks and flowing dupattas. A
+          wardrobe for everyday rituals and days of celebration.
+        </p>
         <div className="hero-ctas">
-          <a href="#look" className="btn btn-maroon btn-lg">
-            Try the Look
-            <span className="btn-dot">
-              <ArrowUR size={14} />
-            </span>
+          <a href="#look" className="btn btn-white btn-lg">
+            Try the look <ArrowUR size={16} />
           </a>
-          <a href="#rack" className="btn btn-white btn-lg">
-            Browse the Rack
-            <span className="btn-dot maroon">
-              <ArrowUR size={14} />
-            </span>
+          <a href="#rack" className="campaign-link">
+            Browse the rack ↗
           </a>
         </div>
       </div>
+      <a className="campaign-credit" href={products[1].url}>
+        01 / Kolam Kurti &amp; Dupatta ↗
+      </a>
     </section>
   );
 }

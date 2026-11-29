@@ -1,4 +1,9 @@
-import { ticker } from "@/lib/data";
+const ticker = [
+  ["THE KOLAM EDIT", "Kurtis & dupattas"],
+  ["THE RACK", "Discover the collection"],
+  ["THE SAREE EDIT", "Cottons for every day"],
+  ["THE MUSE", "Portraits from the studio"],
+];
 
 export default function Ticker() {
   const row = (k: string) => (

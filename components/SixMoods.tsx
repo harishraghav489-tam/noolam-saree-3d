@@ -1,4 +1,4 @@
-import { moods } from "@/lib/data";
+import { collections } from "@/lib/catalog";
 import Photo from "./Photo";
 
 /* Gopuram / temple-arch window in objectBoundingBox units. */
@@ -15,29 +15,35 @@ export default function SixMoods() {
       </svg>
       <div className="section-head split" data-reveal>
         <div>
-          <span className="eyebrow">The NOOLAM Archive</span>
+          <span className="eyebrow">Aadai Alankara · Collections</span>
           <h2>
-            Six Moods. <span className="grad-text">Timeless Drapes</span>
+            Six Moods. <span className="grad-text">Six Collections</span>
           </h2>
         </div>
-        <p className="head-note">Woven by hand, worn for a lifetime. Six silk stories, from quiet mornings to festive evenings.</p>
+        <p className="head-note">
+          From graphic Kolam motifs to soft cotton sarees. Step inside a
+          collection.
+        </p>
       </div>
       <div className="moods-row" data-reveal>
-        {moods.map((m, i) => (
-          <a href="#look" className="mood" key={m.label}>
+        {collections.map((m) => (
+          <a href={m.url} className="mood" key={m.name}>
             <div className="mood-frame">
               <svg className="finial" viewBox="0 0 20 30" aria-hidden>
-                <path d="M10 0 L12 6 L10 8 L8 6Z M7 9h6l-1 4H8z M5 14h10l-2 6H7z M9 20h2v10H9z" fill="#c9973a" />
+                <path
+                  d="M10 0 L12 6 L10 8 L8 6Z M7 9h6l-1 4H8z M5 14h10l-2 6H7z M9 20h2v10H9z"
+                  fill="#c9973a"
+                />
               </svg>
               <div className="arch-gold">
                 <div className="arch-ivory">
                   <div className="arch-img">
-                    <Photo src={`/images/moods/${i + 1}.jpg`} art={{ kind: "portrait", colors: m.colors, pattern: m.pattern, bg: m.bg }} alt={m.label} />
+                    <Photo src={m.image} alt={m.name} />
                   </div>
                 </div>
               </div>
             </div>
-            <span className="mood-label">{m.label}</span>
+            <span className="mood-label">{m.name}</span>
           </a>
         ))}
       </div>
